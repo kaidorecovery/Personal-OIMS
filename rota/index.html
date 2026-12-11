@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scott's rota 2027</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{--bg:#0b0b0a;--card:#141413;--ink:#ecebe6;--mut:#8d8c86;--line:#262624;--acc:#a8cd97;--G:#7fa88a;--R:#b8675e;--M:#b48aa9;--P:#8679ad;--B:#6f90b3;--Y:#cdbb7c;--dw:22px}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px 16px 4px}h1{font-size:13px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin:0;color:var(--acc)}
+.when{font-size:26px;font-weight:600;margin:6px 0 0}.count{color:var(--mut);font-size:13px;margin:2px 0 0}
+.scrub{padding:8px 16px 4px;display:flex;gap:10px;align-items:center}
+.scrub button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:none}
+input[type=range]{flex:1;accent-color:var(--acc);height:30px;min-width:0}
+.bar[hidden]{display:none}.bar{display:flex;gap:8px;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:7px;color:var(--ink);white-space:nowrap;flex:none}
+.chip.on{border-color:var(--acc);color:var(--acc)}.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.wrap{margin:0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:auto;-webkit-overflow-scrolling:touch;position:relative}
+.grid{position:relative;width:max-content}
+.hd{display:flex;position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.corner,.nm{position:sticky;left:0;z-index:6;background:var(--card);width:138px;flex:none;border-right:1px solid var(--line)}
+.corner{z-index:7}
+.days{display:flex}.d{width:var(--dw);text-align:center;font-size:9px;color:var(--mut);padding:5px 0 4px;cursor:pointer;flex:none}
+.d b{display:block;font-size:11px;font-weight:500;color:#bdbcb6}.d.mon{box-shadow:inset 1px 0 0 var(--line)}.d.m1 b{color:var(--acc)}
+.d.cur{background:var(--acc)}.d.cur,.d.cur b{color:#0b0b0a}
+.row{display:flex;height:36px;transition:opacity .25s}
+.nm{display:flex;align-items:center;padding:0 10px;font-size:12.5px;color:#c9c8c2;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lane{position:relative;flex:none;cursor:pointer;background-image:linear-gradient(to right,var(--line) 1px,transparent 1px);background-size:calc(var(--dw)*7) 100%}
+.pill{position:absolute;top:8px;height:20px;border-radius:10px;font-size:10px;line-height:20px;color:#0b0b0a;font-weight:600;padding:0 8px;white-space:nowrap;overflow:hidden;transition:transform .25s,filter .25s}
+.pill.W{background:transparent;border:1px solid #6d6c67;color:#a5a49e}.pill.sq{border-radius:6px;padding:0}
+.pill.G{background:var(--G)}.pill.R{background:var(--R)}.pill.M{background:var(--M)}.pill.P{background:var(--P)}.pill.B{background:var(--B)}.pill.Y{background:var(--Y)}
+.row.dim{opacity:.42}.row.sel .nm{color:var(--acc);font-weight:600}.row.sel .pill{filter:brightness(1.18)}.row.sel{background:#1b1c19}.row.sel .nm{background:#1b1c19}
+.pill.pj{background-image:repeating-linear-gradient(135deg,#0000 0 6px,#0b0b0a55 6px 9px)}.pill.W.pj{border-style:dashed;background-image:none}.fc{position:absolute;top:0;bottom:0;border-left:1px dashed #6d6c67;pointer-events:none;z-index:3}.fc span{position:sticky;top:44px;display:inline-block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);padding:2px 6px;background:var(--card)}.tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0b0b0a;background:var(--Y);border-radius:999px;padding:2px 9px;margin-left:8px;vertical-align:middle}.months{display:flex;gap:6px;padding:0 16px 8px;overflow-x:auto;scrollbar-width:none}.months::-webkit-scrollbar{display:none}.months button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;cursor:pointer;flex:none}.months button.on{border-color:var(--acc);color:var(--acc)}
+.cursor{position:absolute;top:0;bottom:0;width:var(--dw);background:#a8cd9722;border-left:1px solid var(--acc);border-right:1px solid var(--acc);pointer-events:none;z-index:4;transition:left .18s ease-out}
+.panel{margin:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 8px;font-weight:600}
+.panel ul{margin:0;padding:0;list-style:none}.panel li{padding:7px 0;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center;font-size:14px}.panel li:first-child{border-top:0}
+.panel li.me{color:var(--acc)}.sm{color:var(--mut);font-size:13px}
+.cols{display:grid;gap:0}@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}.cols .panel:first-child{margin-right:6px}.cols .panel:last-child{margin-left:6px}}
+.note{color:var(--mut);font-size:12px;margin:4px 16px 28px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Scott's rota · 2027</h1><div class="when" id="when"></div><div class="count" id="count"></div></header>
+<div class="scrub"><button id="pv" aria-label="Day before">‹</button><input type="range" id="rg" min="0" value="0" aria-label="Day"><button id="nx" aria-label="Day after">›</button></div>
+<div class="months" id="months"></div>
+<div class="bar" id="chips" hidden></div>
+<div class="wrap" id="wrap"><div class="grid" id="grid"></div></div>
+<div class="cols"><div class="panel" id="pday"></div><div class="panel" id="pme"></div></div>
+<p class="note">Dates to 17 March come from the planner. Everything after the dashed line is a forecast: the same four weeks on and four weeks off, repeated to 31 December. It is not a confirmed plan, so check before booking anything around it.</p>
+<script>
+const ROWS=[["Scott Smart", "...................WMMMMMMMMMMMMMMMMMMMMMMMMMMMW...........................WMMMMMMMMMMMMMMMMMMMMMMMMMMMW...........................WMMMMMMMMMMMMMMMMMMMMMMMMMMMW...........................WMMMMMMMMMMMMMMMMMMMMMMMMMMMW...........................WMMMMMMMMMMMMMMMMMMMMMMMMMMMW...........................WMMMMMMMMMMMMMMMMMMMMMMMMMMMW...........................WMMMMMMMMM"]], PJ=[1], P0=76, START=Date.UTC(2027,0,1), N=ROWS[0][1].length, DW=22;
+const LAB={G:'Green',R:'Red',M:'Pink',P:'Germany (purple)',B:'Blue',Y:'Yellow'};
+const day=i=>new Date(START+i*864e5);
+const fmt=(i,o)=>day(i).toLocaleDateString('en-GB',Object.assign({timeZone:'UTC',day:'numeric',month:'short'},o||{}));
+function stints(s){const o=[];let i=0;while(i<N){if(s[i]=='.'){i++;continue}let j=i;while(j+1<N&&s[j+1]==s[i]&&j+1!=P0)j++;o.push([s[i],i,j]);i=j+1}return o}
+const wLab=(a,b)=>b-a>=3?(a<31?'Available':'Germany'):'';
+let cur=19, me=ROWS.findIndex(r=>r[0].includes('Scott')), col=null;
+const $=id=>document.getElementById(id);
+function build(){
+  let h='<div class="hd"><div class="corner"></div><div class="days">';
+  for(let i=0;i<N;i++){const d=day(i);h+=`<div class="d${d.getUTCDay()==1?' mon':''}${d.getUTCDate()==1?' m1':''}" data-d="${i}">${d.getUTCDate()==1?d.toLocaleDateString('en-GB',{timeZone:'UTC',month:'short'}):'SMTWTFS'[d.getUTCDay()]}<b>${d.getUTCDate()}</b></div>`}
+  h+='</div></div>';
+  ROWS.forEach((r,k)=>{h+=`<div class="row" data-r="${k}"><div class="nm">${r[0].replace(/^\(\d+\)\s*/,'')}</div><div class="lane" style="width:${N*DW}px">`;
+    stints(r[1]).forEach(([c,a,b])=>{const one=a==b;const t=c=='W'?wLab(a,b):(b-a>=5?fmt(a)+' – '+fmt(b):'');
+      h+=`<div class="pill ${c}${one?' sq':''}${a>=P0?' pj':''}" style="left:${a*DW+2}px;width:${(b-a+1)*DW-4}px">${t}</div>`});
+    h+='</div></div>'});
+  h+=`<div class="fc" style="left:${138+P0*DW}px;right:0"><span>Forecast from here</span></div>`;h+='<div class="cursor" id="cursor"></div>';$('grid').innerHTML=h;$('rg').max=N-1;
+  $('grid').addEventListener('click',e=>{const n=e.target.closest('.nm');if(n){const k=+n.parentNode.dataset.r;me=me===k?null:k;col=null;draw();return}
+    const d=e.target.closest('.d');if(d){cur=+d.dataset.d;draw();return}
+    const l=e.target.closest('.lane');if(l){cur=Math.max(0,Math.min(N-1,Math.floor((e.clientX-l.getBoundingClientRect().left)/DW)));draw()}});
+  $('chips').innerHTML=Object.keys(LAB).map(c=>`<button class="chip" data-c="${c}"><span class="dot" style="background:var(--${c})"></span>${LAB[c]}</button>`).join('')+'<button class="chip" data-c="">Everyone</button>';
+  $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;col=b.dataset.c||null;if(col||!b.dataset.c)me=null;draw()});
+  $('months').innerHTML=[...Array(12)].map((_,m)=>`<button data-m="${m}">${new Date(Date.UTC(2027,m,1)).toLocaleDateString('en-GB',{timeZone:'UTC',month:'short'})}</button>`).join('');
+  $('months').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=Math.round((Date.UTC(2027,+b.dataset.m,1)-START)/864e5);draw(true)});
+  $('rg').addEventListener('input',e=>{cur=+e.target.value;draw(true)});
+  $('pv').onclick=()=>{cur=Math.max(0,cur-1);draw(true)};$('nx').onclick=()=>{cur=Math.min(N-1,cur+1);draw(true)};
+}
+function draw(follow){
+  $('rg').value=cur;$('when').innerHTML=fmt(cur,{weekday:'long',month:'long'})+(cur>=P0?'<span class="tag">Forecast</span>':'');document.querySelectorAll('#months button').forEach(b=>b.classList.toggle('on',+b.dataset.m===day(cur).getUTCMonth()));
+  const onNow=ROWS.filter(r=>'GRMPBY'.includes(r[1][cur])).length;$('count').textContent=(onNow?'On':'Off')+(cur>=P0?' · forecast':'');
+  $('cursor').style.left=(138+cur*DW)+'px';
+  document.querySelectorAll('.d.cur').forEach(e=>e.classList.remove('cur'));document.querySelector(`.d[data-d="${cur}"]`).classList.add('cur');
+  document.querySelectorAll('.row').forEach(r=>{const k=+r.dataset.r;r.classList.toggle('sel',me===k);r.classList.toggle('dim',(me!==null&&me!==k)||(!!col&&!ROWS[k][1].includes(col)))});
+  document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',!!col&&b.dataset.c===col));
+  if(follow){const w=$('wrap');w.scrollTo({left:cur*DW-(w.clientWidth-138)/2+DW/2,behavior:'auto'})}
+  const on=[],sq=[];ROWS.forEach(([n,s],k)=>{const c=s[cur];if(c=='.')return;if(c=='W'){let a=cur,b=cur;while(a>0&&s[a-1]=='W')a--;while(b<N-1&&s[b+1]=='W')b++;sq.push([n,wLab(a,b)||'Changeover square',k])}else on.push([n,c,k])});
+  on.sort((a,b)=>a[1].localeCompare(b[1]));
+  $('pday').innerHTML='<h2>On this day</h2><ul>'+(on.concat(sq).length?on.map(([n,c,k])=>`<li class="${k===me?'me':''}"><span class="dot" style="background:var(--${c})"></span>${n}<span class="sm">${LAB[c]}</span></li>`).join('')+sq.map(([n,w,k])=>`<li class="${k===me?'me':''}"><span class="dot" style="border:1px solid #6d6c67"></span>${n}<span class="sm">${w}</span></li>`).join(''):'<li class="sm">Nobody shown.</li>')+'</ul>';
+  if(me===null){$('pme').innerHTML='<h2>One person</h2><p class="sm" style="margin:0">Tap a name to follow one person.</p>';return}
+  const [nm,s]=ROWS[me];const st=stints(s).filter(x=>x[0]!='W'||x[2]-x[1]>=3);
+  const c=s[cur];let status;
+  if('GRMPBY'.includes(c)){let b=cur;while(b<N-1&&s[b+1]==c)b++;status=b==N-1?'On to the end of the year':'On · '+(b-cur)+' days left, last day '+fmt(b)}
+  else{let a=cur;while(a<N&&!'GRMPBY'.includes(s[a]))a++;status=a<N?'Off · next stint starts '+fmt(a)+', in '+(a-cur)+' days':(PJ[me]?'Off to the end of the year':'Off · no pattern to carry forward after 17 March')}
+  const mates={};st.forEach(([c2,a,b])=>{if(c2=='W')return;ROWS.forEach(([n2,s2],k)=>{if(k===me)return;let o=0;for(let i=a;i<=b;i++)if(s2[i]===c2)o++;if(o)mates[n2]=(mates[n2]||0)+o})});
+  const ml=Object.entries(mates).sort((a,b)=>b[1]-a[1]);
+  $('pme').innerHTML=`<h2>${nm.replace(/^\(\d+\)\s*/,'')}</h2><ul><li class="me">${status}</li>`+st.map(([c2,a,b])=>`<li><span class="dot" style="${c2=='W'?'border:1px solid #6d6c67':'background:var(--'+c2+')'}"></span>${fmt(a)} to ${fmt(b)}<span class="sm">${a>=P0?'Forecast · ':''}${c2=='W'?wLab(a,b):LAB[c2]} · ${b-a+1} days</span></li>`).join('')+(ml.length?`<li class="sm">Same colour, same days: ${ml.map(([n,o])=>n.replace(/^\(\d+\)\s*/,'')+' ('+o+')').join(', ')}</li>`:'')+'</ul>';
+}
+build();draw(true);
+</script></body></html>
