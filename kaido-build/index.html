@@ -7265,12 +7265,12 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
   const pm = new THREE.PMREMGenerator(renderer);
   // a photo studio for brushed steel: a dark room with tall light strips, so a round barrel picks up the bright and dark upright bands the real one shows
   const envS = new THREE.Scene();
-  envS.add(new THREE.Mesh(new THREE.BoxGeometry(24, 12, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.30, 0.34, 0.40), side: THREE.BackSide })));
+  envS.add(new THREE.Mesh(new THREE.BoxGeometry(24, 12, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.36, 0.365, 0.375), side: THREE.BackSide })));
   const strip = (deg, w, b, h) => { const a = deg * Math.PI / 180, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h || 9), new THREE.MeshBasicMaterial({ color: new THREE.Color(b, b, b * 1.03), side: THREE.DoubleSide })); m.position.set(Math.sin(a) * 10, 0.5, Math.cos(a) * 10); m.lookAt(0, 0.5, 0); envS.add(m); };
-  [[12, 4.5, 2.0], [72, 1.4, 5.5], [128, 5, 1.6], [200, 4, 2.0], [262, 1.2, 4.5], [315, 4.5, 1.8]].forEach(v => strip(v[0], v[1], v[2]));
-  { const top = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.25), side: THREE.DoubleSide })); top.rotation.x = Math.PI / 2; top.position.y = 5.8; envS.add(top);
+  [[12, 4.5, 0.62], [72, 1.4, 1.5], [128, 5, 0.58], [200, 4, 0.62], [262, 1.2, 1.3], [315, 4.5, 0.6], [42, 1.1, 0.14], [100, 0.9, 0.17], [165, 1.3, 0.14], [232, 1.0, 0.17], [288, 0.9, 0.14], [345, 0.8, 0.17]].forEach(v => strip(v[0], v[1], v[2]));
+  { const top = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 1.1, 1.12), side: THREE.DoubleSide })); top.rotation.x = Math.PI / 2; top.position.y = 5.8; envS.add(top);
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 0.73, 0.68), side: THREE.DoubleSide })); fl.rotation.x = Math.PI / 2; fl.position.y = -5.8; envS.add(fl); }
-  scene.environment = pm.fromScene(envS, 0.015).texture; renderer.toneMappingExposure = 1.1;
+  scene.environment = pm.fromScene(envS, 0.03).texture; renderer.toneMappingExposure = 1.1;
   const camera = new THREE.PerspectiveCamera(28, 1, 20, 20000);
   const controls = new THREE.OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.minDistance = 500; controls.maxDistance = 6000; controls.maxPolarAngle = Math.PI * 0.53;
@@ -7451,7 +7451,7 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
   const world = new THREE.Group(); scene.add(world);
   const mSlat = new THREE.MeshStandardMaterial({ color: lin(0x13191c), roughness: 0.84, metalness: 0.02, envMapIntensity: 0.25, transparent: true, opacity: 1 });
   const mFrame = new THREE.MeshStandardMaterial({ color: lin(0x1b1c1a), roughness: 0.7, metalness: 0.2 });
-  const mTub = new THREE.MeshStandardMaterial({ color: lin(0xc9cdd1), metalness: 1, roughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.0 });
+  const mTub = new THREE.MeshStandardMaterial({ color: lin(0xcfcfcc), metalness: 1, roughness: 0.08, side: THREE.DoubleSide, envMapIntensity: 1.0 });
   const mBarrel = new THREE.MeshStandardMaterial({ color: lin(0x1a1b1c), metalness: 0.55, roughness: 0.42, side: THREE.DoubleSide, envMapIntensity: 0.7 });
   const mWater = new THREE.MeshStandardMaterial({ color: lin(0x08323a), roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.88 });
   const mHose = new THREE.MeshStandardMaterial({ color: lin(0x2a66b0), roughness: 0.5 });
@@ -7548,7 +7548,7 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
         }
         diffuseColor.rgb *= mix(0.3, 1.0, seam) * mix(0.3, 1.0, jn) * tone * g; }`.replace(/JOINS/g, joins ? '1.0' : '0.0')); }; m.customProgramCacheKey = () => 'boards' + (joins ? 1 : 0); return m; }
   boards(mSlat);
-  function brushed(m){ m.onBeforeCompile = sd => {
+  function brushed(m){ return m; m.onBeforeCompile = sd => {
     sd.vertexShader = sd.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vBP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sd.fragmentShader = sd.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBP; float h2(float n){ return fract(sin(n * 91.3458) * 47453.5453); }').replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
       { float n = h2(floor(vBP.y * 3.0)), n2 = h2(floor(vBP.y * 1.1) + 11.0);
@@ -7557,15 +7557,15 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
   // each model's own colours: the Phantom in brushed steel with charcoal boards, the Oracle off-white with sage boards, the black barrel with a black box step
   function paint(){ const o = LAY[cur] || {};
     if (mBarrelOut) { if (o.barrelC) { mBarrelOut.color.copy(lin(o.barrelC)); mBarrelOut.metalness = 0.08; mBarrelOut.roughness = 0.5; mBarrelOut.envMapIntensity = 0.35; } else { mBarrelOut.color.copy(mStepSteel.color); mBarrelOut.metalness = 1; mBarrelOut.roughness = mStepSteel.roughness; mBarrelOut.envMapIntensity = mStepSteel.envMapIntensity; } }
-    if (mLogo) { if (o.barrelC) { mLogo.color.copy(mStepSteel.color); mLogo.metalness = 1; mLogo.roughness = 0.2; mLogo.envMapIntensity = 1.15; } else { mLogo.color.copy(lin(0x17191a)); mLogo.metalness = 0.2; mLogo.roughness = 0.6; mLogo.envMapIntensity = 0.3; } }
+    if (mLogo) { if (o.barrelC) { mLogo.color.copy(mStepSteel.color); mLogo.metalness = 1; mLogo.roughness = 0.08; mLogo.envMapIntensity = 1.0; } else { mLogo.color.copy(lin(0x17191a)); mLogo.metalness = 0.2; mLogo.roughness = 0.6; mLogo.envMapIntensity = 0.3; } }
     for (const m of [mBoard, mLid, mPlank]) if (m) m.color.copy(lin(o.stepC || 0x13191c)); }
-  const mStepSteel = new THREE.MeshStandardMaterial({ color: lin(0xc9cdd1), metalness: 1, roughness: 0.2, side: THREE.DoubleSide, envMapIntensity: 1.0 });
+  const mStepSteel = new THREE.MeshStandardMaterial({ color: lin(0xcfcfcc), metalness: 1, roughness: 0.08, side: THREE.DoubleSide, envMapIntensity: 1.0 });
   brushed(mStepSteel); brushed(mTub);
   function seeStep(){ for (const m of [mSheetCur, mPlank]) if (m) { m.transparent = true; m.opacity = seeOn ? 0.22 : 1; m.depthWrite = !seeOn; m.needsUpdate = true; } if (chiller.parent && cur && LAY[cur] && LAY[cur].metal) chiller.visible = seeOn; }
   function makeStep(o){
     const g = new THREE.Group(); if (!o.metal) return g; const H = o.stepH || 550, R = 14, T = 4, PT = 22;
     const x0 = Math.sqrt(425 * 425 - 250 * 250), x1 = x0 + 800;
-    const mSheet = o.sheetC ? new THREE.MeshStandardMaterial({ color: lin(o.sheetC), metalness: 0.25, roughness: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.4 }) : new THREE.MeshStandardMaterial({ color: lin(0xb4b8bc), metalness: 1, roughness: 0.34, side: THREE.DoubleSide, envMapIntensity: 0.85 });
+    const mSheet = o.sheetC ? new THREE.MeshStandardMaterial({ color: lin(o.sheetC), metalness: 0.25, roughness: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.4 }) : new THREE.MeshStandardMaterial({ color: lin(0xcfcfcc), metalness: 1, roughness: 0.08, side: THREE.DoubleSide, envMapIntensity: 1.0 });
     // one folded plate: two sides and the top, with rounded bends, its end cut to the barrel's curve
     const u = new THREE.Shape(); u.moveTo(-250, 0); u.lineTo(-250, H - R); u.absarc(-250 + R, H - R, R, Math.PI, Math.PI / 2, true); u.lineTo(250 - R, H); u.absarc(250 - R, H - R, R, Math.PI / 2, 0, true); u.lineTo(250, 0);
     u.lineTo(250 - T, 0); u.lineTo(250 - T, H - R); u.absarc(250 - R, H - R, R - T, 0, Math.PI / 2, false); u.lineTo(-250 + R, H - T); u.absarc(-250 + R, H - R, R - T, Math.PI / 2, Math.PI, false); u.lineTo(-250 + T, 0); u.lineTo(-250, 0);
