@@ -91,6 +91,8 @@ h3::after{content:"";height:1px;width:3rem;background:rgba(255,255,255,.1)}
 .chips .sw{aspect-ratio:1;border:1px solid rgba(255,255,255,.14);padding:0;min-width:0;min-height:0}
 .chips .sw:hover{border-color:#fff}
 .chips .sw.on{outline:1px solid var(--oracle);outline-offset:2px;border-color:var(--oracle)}
+.palany::before{content:"Any colour";font-family:Montserrat,sans-serif;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}.palany label{font-size:0}
+.up{cursor:pointer;font-size:9px;border-color:rgba(255,255,255,.6)}
 .palany{display:flex;gap:.9rem;align-items:center;margin-top:.9rem;font-size:12.5px;color:rgba(255,255,255,.65);flex-wrap:wrap}
 .palany label{display:flex;gap:.6rem;align-items:center}
 .palany input[type=color]{width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.25);background:none;border-radius:0}
@@ -176,17 +178,23 @@ h3::after{content:"";height:1px;width:3rem;background:rgba(255,255,255,.1)}
 
     <div class="step" data-step="1" hidden>
       <h2>Make it yours</h2>
-      <p class="lead">Choose a colour for the barrel, then one for the step and lid. Turn the model to see every side.</p>
+      <p class="lead">Pick a colour or mix your own for the barrel, then for the step and lid. You can add your logo or design too.</p>
       <h3 id="lblB">Barrel</h3>
       <div class="chips" id="rowB">
-        <button data-bc="steel">Stainless steel</button><button data-bc="c9c3b4">Ivory white</button><button data-bc="232426">Black</button><button data-bc="5f7058">Sage green</button><button data-bc="a8987b">Sand</button><button data-bc="1f2b3a">Navy</button><button class="palbtn" data-pal="b" aria-pressed="false">More colours</button><div class="pal" id="palB" hidden></div>
+        <button data-bc="steel">Stainless steel</button><button data-bc="c9c3b4">Ivory white</button><button data-bc="232426">Black</button><button data-bc="5f7058">Sage green</button><button data-bc="a8987b">Sand</button><button data-bc="1f2b3a">Navy</button><div class="pal" id="palB"></div>
       </div>
       <p class="note">On a painted barrel the Kaido mark stays bare stainless steel.</p>
       <h3 id="lblS">Step and lid</h3>
       <div class="chips" id="rowS">
-        <button data-sc="13191c">Charcoal</button><button data-sc="5f7058">Sage green</button><button data-sc="a8987b">Sand</button><button data-sc="bdb9ae">White</button><button class="palbtn" data-pal="s" aria-pressed="false">More colours</button><div class="pal" id="palS" hidden></div>
+        <button data-sc="13191c">Charcoal</button><button data-sc="5f7058">Sage green</button><button data-sc="a8987b">Sand</button><button data-sc="bdb9ae">White</button><div class="pal" id="palS"></div>
       </div>
       <p class="note" id="customNote" hidden>A custom colour is priced on your quote and adds 12 weeks to the build.</p>
+      <h3>Your logo or design</h3>
+      <div class="chips">
+        <label class="btn up" for="art"><span id="artLbl">Upload a file</span></label><input id="art" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" hidden>
+        <button id="artS" data-size="220" aria-pressed="false" hidden>Small</button><button id="artM" data-size="320" aria-pressed="true" hidden>Medium</button><button id="artL" data-size="430" aria-pressed="false" hidden>Large</button><button id="artX" hidden>Remove</button>
+      </div>
+      <p class="note">A PNG, JPG or SVG. It shows on the front of the barrel, and the file stays on your phone until you send it to the team.</p>
       <h3>Look closer</h3>
       <div class="chips">
         <button id="lid" aria-pressed="false">Lid on</button><button id="cut" aria-pressed="false">Look inside</button><button id="dims" aria-pressed="false">Sizes</button><button id="person" aria-pressed="false">Person for scale</button><button id="fill">Fill it</button>
@@ -7506,12 +7514,17 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
     const water = new THREE.Mesh(new THREE.CircleGeometry(384, 72), new THREE.MeshStandardMaterial({ color: lin(0x0d4a55), roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.3 })); water.rotation.x = -Math.PI / 2; water.position.y = 960; water.name = 'barrelWater'; g.add(water);
   }
   // recycled-plastic boards: a seam every 95 mm, each board a shade apart, a fine grain along it
-  function boards(m){ m.onBeforeCompile = sd => {
+  function boards(m, joins){ m.onBeforeCompile = sd => {
     sd.vertexShader = sd.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
     sd.fragmentShader = sd.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; varying vec3 vWN; float h1(float n){ return fract(sin(n * 12.9898) * 43758.5453); }').replace('#include <color_fragment>', `#include <color_fragment>
       { vec3 fn = normalize(cross(dFdx(vWP), dFdy(vWP))); float c = abs(fn.y) > 0.6 ? vWP.z : vWP.y; float k = (c - 5.0) / 95.0; float f = fract(k); float seam = smoothstep(0.0, 0.03, min(f, 1.0 - f));
         float tone = 0.86 + 0.28 * h1(floor(k) + 7.0); float g = 0.93 + 0.14 * h1(floor(c * 2.0) * 57.0 + floor((vWP.x + vWP.z) * 0.02));
-        diffuseColor.rgb *= mix(0.3, 1.0, seam) * tone * g; }`); }; return m; }
+        float jn = 1.0;
+        if (JOINS > 0.5 && vWP.x > 1190.0) {
+          if (abs(fn.x) > 0.6) { float zf = vWP.y < 411.0 ? 357.0 : -23.0; jn = smoothstep(0.4, 2.0, abs(vWP.z - zf)); if (vWP.z > zf) tone *= 0.9; }
+          else if (abs(fn.y) > 0.6) { jn = smoothstep(0.4, 2.0, abs(vWP.x - 1235.0)); if (vWP.x > 1235.0) { seam = 1.0; tone = 0.92; } }
+        }
+        diffuseColor.rgb *= mix(0.3, 1.0, seam) * mix(0.3, 1.0, jn) * tone * g; }`.replace(/JOINS/g, joins ? '1.0' : '0.0')); }; m.customProgramCacheKey = () => 'boards' + (joins ? 1 : 0); return m; }
   boards(mSlat);
   function brushed(m){ m.onBeforeCompile = sd => {
     sd.vertexShader = sd.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBP;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vBP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -7677,7 +7690,7 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
     lidMesh.visible = false; barrelG.add(lidMesh);
     { const b = atob(document.getElementById('step-model').textContent.trim()), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
       new THREE.GLTFLoader().parse(u.buffer, '', g2 => { const st = g2.scene; st.scale.setScalar(1000); st.position.set(-425, 0, 425);
-        mBoard = new THREE.MeshStandardMaterial({ color: lin(0x13191c), roughness: 0.84, metalness: 0.02, envMapIntensity: 0.25, flatShading: true }); boards(mBoard);
+        mBoard = new THREE.MeshStandardMaterial({ color: lin(0x13191c), roughness: 0.84, metalness: 0.02, envMapIntensity: 0.25, flatShading: true }); boards(mBoard, true);
         st.traverse(o => { if (o.isMesh) { o.material = mBoard; o.castShadow = true; o.receiveShadow = true; } });
         paint(); barrelG.add(st); realStep = st; st.visible = !!LAY[cur].real; setLayout(cur); window.__step = true; }); }
   }
@@ -7698,7 +7711,7 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
   const ARROW = '<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="square" stroke-linejoin="miter" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
   const st = { model: 'phantom', b: 'steel', s: '13191c', step: 0 };
   const $ = id => document.getElementById(id), qa = s => document.querySelectorAll(s);
-  const custom = () => st.b !== M[st.model].b || st.s !== M[st.model].s;
+  const custom = () => st.b !== M[st.model].b || st.s !== M[st.model].s || !!st.art;
   const label = v => NAMES[v] || ('Custom colour #' + v.toUpperCase());
   const dot = v => '<span class="dot' + (v === 'steel' ? ' steel' : '') + '"' + (v === 'steel' ? '' : ' style="background:#' + v + '"') + '></span>';
   function draw(){
@@ -7709,14 +7722,15 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
     $('lblS').textContent = m.step; $('customNote').hidden = !custom(); $('customNote').classList.toggle('on', custom());
     $('back').disabled = st.step === 0; $('next').hidden = st.step === 2;
     $('next').innerHTML = '<span>' + (st.step === 0 ? 'Colours' : 'Your Kaido') + '</span>' + ARROW;
-    $('pr').innerHTML = '<span>' + m.idr + '</span><small>' + m.name + (custom() ? ' · custom colour on quote' : (st.model === 'phantom' ? ' · launch price' : ' · ' + m.usd)) + '</small>';
+    $('pr').innerHTML = '<span>' + m.idr + '</span><small>' + m.name + (custom() ? ' · custom, priced on quote' : (st.model === 'phantom' ? ' · launch price' : ' · ' + m.usd)) + '</small>';
     const rows = [['Ice bath', m.name], ['Barrel', dot(st.b) + label(st.b)], [m.step, dot(st.s) + label(st.s)], ['Price', m.idr + ' · ' + m.usd], ['Size', m.size]];
     if (st.model === 'phantom') rows.push(['Launch price', 'For the first five Phantoms.', 1]);
-    if (custom()) rows.push(['Custom colour', 'Priced on your quote. Adds 12 weeks to the build.', 1]);
+    if (st.art) rows.push(['Your design', st.art]);
+    if (custom()) rows.push(['Custom build', 'Priced on your quote. Adds 12 weeks to the build.', 1]);
     if (m.inc) rows.push(['Comes with', m.inc, 1]);
     rows.push(['Made', 'To order, by hand, from SS316 marine-grade stainless steel. 3-year warranty from install.', 1]);
     $('sum').innerHTML = rows.map(r => '<div><dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="t"' : '') + '>' + r[1] + '</dd></div>').join('');
-    const msg = "Hi Kaido, I've built my ice bath on your website. " + m.name + ': barrel in ' + label(st.b).toLowerCase() + ', ' + m.step.toLowerCase() + ' in ' + label(st.s).toLowerCase() + '. Could you send me a quote?';
+    const msg = "Hi Kaido, I've built my ice bath on your website. " + m.name + ': barrel in ' + label(st.b).toLowerCase() + ', ' + m.step.toLowerCase() + ' in ' + label(st.s).toLowerCase() + (st.art ? '. With my own design on the barrel, which I will send you' : '') + '. Could you send me a quote?';
     $('wa').href = 'https://wa.me/6281330864125?text=' + encodeURIComponent(msg);
   }
   function go(n){ st.step = Math.max(0, Math.min(2, n)); $('sent').hidden = true; draw(); const f = document.querySelector('.flow'); if (window.matchMedia('(max-width:959px)').matches) window.scrollTo({ top: 0, behavior: 'auto' }); else f.scrollIntoView({ block: 'start' }); }
@@ -7735,6 +7749,20 @@ const LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAyYAAACmCAYAAAAvb5t3
   const refit = () => { window.dispatchEvent(new Event('resize')); document.querySelector('[data-lay="' + st.model + '"]').click(); };
   const ready = setInterval(() => { if (!window.__show) return; clearInterval(ready); $('dark').click(); $('spin').click(); refit(); }, 120);
   $('start').addEventListener('click', () => { document.body.classList.remove('intro'); if ($('spin').getAttribute('aria-pressed') === 'true') $('spin').click(); setTimeout(refit, 60); setTimeout(refit, 620); window.scrollTo(0, 0); });
+  // the customer's own logo or design, drawn on the front of the barrel; the file never leaves the page
+  let artMesh = null, artImg = null, artW = 320;
+  function artDraw(){ const K = window.__kaido; if (!K) return; if (artMesh) { K.world.remove(artMesh); artMesh.geometry.dispose(); artMesh.material.map.dispose(); artMesh.material.dispose(); artMesh = null; }
+    if (!artImg) return; const iw = artImg.naturalWidth || 512, ih = artImg.naturalHeight || 512, sc = Math.min(1, 1024 / Math.max(iw, ih)), cv = document.createElement('canvas'); cv.width = Math.max(2, Math.round(iw * sc)); cv.height = Math.max(2, Math.round(ih * sc));
+    cv.getContext('2d').drawImage(artImg, 0, 0, cv.width, cv.height); const tx = new THREE.Texture(cv); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 8; tx.needsUpdate = true;
+    const h = Math.min(520, artW * cv.height / cv.width), w = h * cv.width / cv.height, th = w / 426;
+    artMesh = new THREE.Mesh(new THREE.CylinderGeometry(426, 426, h, 48, 1, true, 0.12 - th / 2, th), new THREE.MeshStandardMaterial({ map: tx, transparent: true, metalness: 0.1, roughness: 0.55, envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -3 }));
+    artMesh.position.y = 600; K.world.add(artMesh); }
+  function artUI(){ for (const id of ['artS', 'artM', 'artL', 'artX']) $(id).hidden = !st.art; for (const id of ['artS', 'artM', 'artL']) $(id).setAttribute('aria-pressed', +$(id).dataset.size === artW); $('artLbl').textContent = st.art ? 'Change the file' : 'Upload a file'; }
+  $('art').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const im = new Image(), url = URL.createObjectURL(f);
+    im.onload = () => { artImg = im; st.art = f.name.length > 34 ? f.name.slice(0, 31) + '…' : f.name; artDraw(); artUI(); draw(); document.querySelector('[data-view="front"]').click(); };
+    im.onerror = () => { URL.revokeObjectURL(url); $('artLbl').textContent = 'That file did not open. Try a PNG, JPG or SVG'; }; im.src = url; });
+  for (const id of ['artS', 'artM', 'artL']) $(id).addEventListener('click', () => { artW = +$(id).dataset.size; artDraw(); artUI(); });
+  $('artX').addEventListener('click', () => { artImg = null; st.art = null; $('art').value = ''; artDraw(); artUI(); draw(); });
   draw();
 })();
 </script>
